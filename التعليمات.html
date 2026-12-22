@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل التشغيل الكامل | بوتيك برو — نظام محلات الملابس والتراخيص</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#059669;--primary-2:#10b981;--danger:#dc2626;--info:#2563eb;--accent:#d97706;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--text-2:#475569;--border:#e2e8f0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.9;font-size:15px}
+.wrap{max-width:860px;margin:0 auto;padding:30px 16px 70px}
+header.hero{background:linear-gradient(135deg,#064e3b,#0b1220);color:#fff;border-radius:20px;padding:34px 28px;margin-bottom:24px}
+header.hero h1{font-size:1.6rem;font-weight:800;margin-bottom:6px}
+header.hero p{color:#cbd5e1;font-size:.92rem}
+h2{font-size:1.2rem;font-weight:800;margin:30px 0 12px;padding-right:14px;border-right:5px solid var(--primary);display:flex;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+ol.steps,ul.steps{margin:8px 0 4px;padding-right:0;list-style:none;counter-reset:st}
+ol.steps li,ul.steps>li{list-style:none;position:relative;padding-right:40px;margin-bottom:12px}
+ol.steps li::before{counter-increment:st;content:counter(st);position:absolute;right:0;top:3px;width:26px;height:26px;border-radius:9px;background:#d1fae5;color:var(--primary);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.82rem}
+ul.steps>li::before{content:'✔';position:absolute;right:0;top:0;width:26px;height:26px;border-radius:9px;background:#dbeafe;color:var(--info);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+code.k{background:#f8fafc;border:1px solid var(--border);border-radius:7px;padding:2px 9px;direction:ltr;display:inline-block;font-weight:700;color:var(--info);font-size:.85rem;word-break:break-all}
+.tip{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:12px;padding:12px 16px;font-weight:600;font-size:.88rem;margin:12px 0}
+.warn{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;border-radius:12px;padding:12px 16px;font-weight:600;font-size:.88rem;margin:12px 0}
+.ok{background:#d1fae5;border:1px solid #6ee7b7;color:#065f46;border-radius:12px;padding:12px 16px;font-weight:600;font-size:.88rem;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:right}
+th{background:#f8fafc;font-weight:800}
+.badge{display:inline-block;padding:2px 12px;border-radius:99px;font-size:.75rem;font-weight:800;background:#d1fae5;color:var(--primary)}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:14px 0}
+.flow .box{background:#fff;border:2px solid var(--primary);border-radius:12px;padding:10px 16px;font-weight:800;font-size:.85rem}
+.flow .arrow{color:var(--primary);font-weight:800;font-size:1.2rem}
+details{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin:10px 0}
+details summary{cursor:pointer;font-weight:800;color:var(--info)}
+a{color:var(--info)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>👔 بوتيك برو — دليل التشغيل الكامل</h1>
+  <p>نظام مبيعات ومخازن لمحلات الملابس (مقاسات وألوان وأصناف) — كل محل يدخل باسمه وكود تفعيله على جهاز واحد بس، وأنت تتحكم في كل المحلات من لوحة المالك</p>
+</header>
+
+<div class="card">
+<h2 style="margin-top:0">1) الفكرة في سطرين</h2>
+<div class="flow">
+  <div class="box">👑 لوحة المالك<br><small>أنت — تضيف المحلات وتولّد الأكواد</small></div>
+  <div class="arrow">←</div>
+  <div class="box">📄 shops.json<br><small>ملف التراخيص على GitHub</small></div>
+  <div class="arrow">←</div>
+  <div class="box">👔 برنامج المحل<br><small>الموظف يدخل: اسم المحل + الكود</small></div>
+</div>
+<p>أنت تضيف كل محل في <b>لوحة المالك</b> فيتولد له <b>كود تفعيل</b> تلقائيًا. بعد الضغط على «حفظ على GitHub» البرنامج عند العميل بيتحقق من الاسم + الكود + <b>الجهاز</b> ويشتغل. تقدر في أي لحظة: توقف محل، تجدد اشتراكه، تغير كوده، أو تربطه بجهاز تاني — والتحديث بيوصل للعميل خلال دقيقة تقريبًا.</p>
+<div class="ok">🔒 <b>حماية الأكواد:</b> ملف shops.json على GitHub بيحتوي على «بصمة مشفرة» للكود (SHA-256) مش الكود نفسه — يعني حتى اللي يفتح الملف من المستودع مش هيقدر يقرا أي كود تفعيل. الكود الحقيقي موجود عندك انت بس في لوحة المالك.</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">2) الملفات الأربعة (اللي هترفعها)</h2>
+<table>
+<tr><th>الملف</th><th>مكانه</th><th>وظيفته</th></tr>
+<tr><td><b>index.html</b></td><td>المستودع Store-System</td><td>برنامج المحل (كاشير، مقاسات وألوان، مخازن، حسابات) — شاشة دخوله بالاسم والكود</td></tr>
+<tr><td><b>owner-console.html</b></td><td>المستودع Store-System</td><td>لوحة المالك — سرية، تديها لحد ما غيرك</td></tr>
+<tr><td><b>shops.json</b></td><td>المستودع Store-System</td><td>ملف التراخيص — لوحة المالك بتحدثه أوتوماتيك</td></tr>
+<tr><td><b>sw.js</b></td><td>المستودع Store-System</td><td>شغل البرنامج أوف لاين كامل بعد أول زيارة (لازم يترفع مع index.html)</td></tr>
+</table>
+<div class="tip">💡 سبب رسالة الخطأ <b>404: Not Found</b> اللي كانت ظاهرة: ملف <code class="k">shops.json</code> كان مش مرفوع على المستودع أصلًا (أو اسم المستودع متكتب بحروف مختلفة). النسخة الجديدة بتحل المشكلة دي تلقائيًا لأنها بتقرأ الملف من نفس موقع البرنامج مباشرة.</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">3) الرفع على GitHub (مرة واحدة — دقيقتين)</h2>
+<ol class="steps">
+<li>افتح مستودعك: <code class="k">github.com/a7med3maar1987-hub/Store-System</code></li>
+<li>اضغط <b>Add file ← Upload files</b></li>
+<li>اسحب الملفات الأربعة: <b>index.html</b> و <b>owner-console.html</b> و <b>shops.json</b> و <b>sw.js</b> (الجديدة) — لو سألك عن الاستبدال وافق على <b>Replace</b></li>
+<li>اكتب وصف قصير زي «نسخة تراخيص جديدة» واضغط <b>Commit changes</b></li>
+<li>استنى دقيقة لحد ما GitHub Pages يحدّث، ثم افتح: <code class="k">a7med3maar1987-hub.github.io/Store-System/</code></li>
+</ol>
+<div class="warn">⚠️ مهم جدًا: ارفع الملفات <b>كلها في نفس المرة</b> (نفس الـ Commit). النسخة الجديدة من shops.json فيها الأكواد متشفرة — لو رفعتها لوحدها وفضلت نسخة index.html القديمة عايشة، الدخول هيتعطل لأن القديمة مش بتفهم التشفير.</div>
+<div class="ok">✅ كده البرنامج شغال. الخطوات الجاية لتشغيل نظام الأكواد.</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">4) لوحة المالك + توكن GitHub (مرة واحدة)</h2>
+<ol class="steps">
+<li>افتح لوحة المالك: <code class="k">a7med3maar1987-hub.github.io/Store-System/owner-console.html</code> — أول مرة هتطلب منك تعمل <b>كلمة سر للوحة</b>، احفظها عندك</li>
+<li>اعمل توكن من GitHub: افتح <code class="k">github.com/settings/personal-access-tokens/new</code><br>
+  - الاسم: أي اسم (مثال store-system-license) — المدة: أطول مدة متاحة<br>
+  - Repository access: <b>Only select repositories</b> ← اختار <b>Store-System</b><br>
+  - Permissions ← Repository permissions ← <b>Contents</b> ← <b>Read and write</b><br>
+  - اضغط Generate token وانسخ الكود (بيبدأ بـ github_pat_)</li>
+<li>في لوحة المالك: الصق التوكن في خانة <b>Personal Access Token</b> واضغط <b>🔌 اختبار الاتصال</b> — لازم تطلع رسالة خضراء «الاتصال تمام»</li>
+</ol>
+<div class="warn">⚠️ التوكن ده = مفتاح كتابة على مستودعك. مبتخزش غير في متصفحك انت، ومتديهوش لأي حد، ومتضعوش في أي ملف.</div>
+<p class="hint" style="color:var(--text-2);font-size:.85rem">مش عايز توكن؟ مفيش مشكلة: بعد أي تعديل اضغط «💾 تنزيل shops.json يدويًا» وارفع الملف بنفسك من GitHub (Add file ← Upload files ← Commit). الطريقة الأوتوماتيك بس بتوفرلك الخطوة دي.</p>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">5) إضافة أول محل وإرسال الكود للعميل</h2>
+<ol class="steps">
+<li>في لوحة المالك اضغط <b>➕ إضافة محل</b> — اكتب اسم المحل (ده اللي العميل هيكتبه بالظبط) + التليفون + مدة الاشتراك</li>
+<li>اضغط «إضافة وكود جديد» — هيظهرلك <b>كود التفعيل</b> زي <code class="k">SMP-7F3K-9QD2</code></li>
+<li>اضغط <b>🚀 حفظ على GitHub</b> — لحد ما رسالة «اترفع بنجاح» تظهر</li>
+<li>ابعت لصاحب المحل رسالة فيها:<br>
+  - لينك البرنامج: <code class="k">a7med3maar1987-hub.github.io/Store-System</code><br>
+  - اسم المحل (بالظبط زي ما سجلته)<br>
+  - كود التفعيل</li>
+<li>الموظف يفتح اللينك ويكتب <b>اسم المحل</b> وتحته <b>الكود</b> ويضغط دخول — هتظهرله <b>خطوة ربط الجهاز</b> (الخطوة 6 بالتحت)</li>
+</ol>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">6) ربط الجهاز (الكود يشتغل على جهاز واحد بس)</h2>
+<p>أول مرة العميل يدخل، البرنامج هيعرضله شاشة «خطوة أخيرة — ربط الجهاز» فيها <b>كود الجهاز</b> زي <code class="k">DEV-C3DF-AC0D-EBE3-4D4C</code>. ده بيخلي الكود مقفول على جهازه — محدش يقدر يشغله على جهاز تاني حتى لو عرف الاسم والكود.</p>
+<div class="flow">
+  <div class="box">العميل يدخل بالاسم والكود<br><small>تظهر شاشة ربط الجهاز</small></div>
+  <div class="arrow">←</div>
+  <div class="box">العميل يدوس «طلب ربط على واتساب»<br><small>الرسالة بتتبعتلك جاهزة بكود الجهاز</small></div>
+  <div class="arrow">←</div>
+  <div class="box">أنت في لوحة المالك: اضغط أيقونة <b>📱</b><br><small>الصق كود الجهاز ← «🔗 ربط الجهاز» ← «حفظ على GitHub»</small></div>
+  <div class="arrow">←</div>
+  <div class="box">العميل يرجع يدوس «تحقق من الربط»<br><small>هيدخل البرنامج عادي وخلاص</small></div>
+</div>
+<table>
+<tr><th>حالة</th><th>الحل</th></tr>
+<tr><td>العميل غيّر الموبايل أو عمل فورمات</td><td>من لوحة المالك: أيقونة <b>📱</b> جنب المحل ← «فك الربط» ← «حفظ على GitHub» — العميل هيظهرله شاشة الربط تاني و هيبعتلك كود الجهاز الجديد</td></tr>
+<tr><td>العميل مسح بيانات المتصفح</td><td>هيحتاج ربط جديد بنفس الطريقة (دي حماية مقصودة)</td></tr>
+</table>
+<div class="tip">💡 لحد ما تربط الجهاز، الكود يشتغل على أي جهاز — فالأفضل تربط الجهاز أول يوم، وكل عميل جديد يدخل من موبايل المحل الأساسي.</div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">7) التحكم في المحلات بعد التشغيل</h2>
+<table>
+<tr><th>عايز تعمل إيه؟</th><th>الطريقة</th></tr>
+<tr><td>إيقاف محل مؤقتًا</td><td>اضغط <b>⏸ إيقاف</b> جنب المحل ← ثم «حفظ على GitHub» — البرنامج عنده هيتقفل أول ما يفتح</td></tr>
+<tr><td>تجديد اشتراك</td><td>اضغط <b>📅 تجديد</b> واختار المدة ← ثم «حفظ على GitHub»</td></tr>
+<tr><td>تغيير كود محل (لو الكود اتسرّب مثلًا)</td><td>اضغط أيقونة <b>🔑</b> ← كود جديد يتولد ← ثم «حفظ على GitHub» وابعت الكود الجديد</td></tr>
+<tr><td>تعديل اسم أو بيانات</td><td>اضغط أيقونة <b>✏️</b> — خلي بالك: العميل بيدخل بالاسم الجديد</td></tr>
+<tr><td>ربط أو فك ربط جهاز محل</td><td>اضغط أيقونة <b>📱</b> — الصق كود الجهاز اللي العميل بعتله أو اضغط «فك الربط» ← ثم «حفظ على GitHub»</td></tr>
+<tr><td>حذف محل نهائيًا</td><td>اضغط <b>🗑</b> ← ثم «حفظ على GitHub»</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">8) إزاي البرنامج يشتغل عند العميل (نقاط مهمة تقولها لعملائك)</h2>
+<ul class="steps">
+<li>أول مرة لازم النت يكون شغال للتحقق — بعد كده البرنامج يشتغل <b>أوف لاين</b> عادي والفواتير بتتخزن على الجهاز</li>
+<li>الكود شغال على <b>جهاز واحد بس</b> هو الجهاز المربوط — عايز تنقله لموبايل جديد؟ كلمنا ونعمله ربط جديد في دقيقة</li>
+<li>لو النت قطع أكتر من <b>7 أيام</b> متواصلة هيلزم اتصال إنترنت مرة واحدة للمتابعة (حماية من تعطيل الإيقاف عن بعد)</li>
+<li>بيانات كل محل محفوظة على جهازه — تتبادل بين المحلات، وتقدر يعمل نسخة احتياطية من صفحة «البيانات»</li>
+<li>الموظف لو غلط في الاسم هيظهرله رسالة «الكود موجود بس اسم المحل مش مطابق» — لازم يكتب الاسم كامل زي ما سجلته</li>
+</ul>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">9) حل المشاكل الشائعة</h2>
+<details><summary>المحل بيحاول يدخل ومش بيقبل الكود</summary>
+<div class="inner" style="margin-top:8px">
+- اتأكد إنك ضغطت <b>«حفظ على GitHub»</b> بعد إضافة المحل (مش بس ضفته في اللوحة)<br>
+- اتأكد إن العميل كاتب الاسم بالظبط زي ما سجلته (فرق الحروف والهمزات بيتصالح تلقائيًا، بس الكلمات لازم تكتمل)<br>
+- استنى دقيقة بعد الحفظ لو الحفظ تم توًا — GitHub Pages بياخد وقت في التحديث
+</div></details>
+<details><summary>الشاشة بتقول «الكود مربوط بجهاز تاني»</summary>
+<div class="inner" style="margin-top:8px">
+- ده معناه الكود متربط بجهاز آخر — لو العميل غير المربوط محاول يدخل فهذا محاولة استخدام كود مش بتاعه<br>
+- لو العميل نفسه غيّر موبايله: اعمله <b>فك ربط</b> من اللوحة (أيقونة 📱) ← «حفظ على GitHub» ← هيطلب ربط جديد عادي
+</div></details>
+<details><summary>شاشة «خطوة أخيرة — ربط الجهاز» ما بتقبلش تتحقق</summary>
+<div class="inner" style="margin-top:8px">
+- معناها لسه ما ضغطتش «حفظ على GitHub» بعد الربط من اللوحة — الربط ما بيتنفذش عند العميل غير بعد الحفظ<br>
+- اتأكد إن كود الجهاز اللي لصقته في اللوحة كامل ويبدأ بـ DEV-
+</div></details>
+<details><summary>رسالة «تعذر الوصول لملف التراخيص»</summary>
+<div class="inner" style="margin-top:8px">
+- النت مش شغال عند العميل وأول تحقق لسه ما حصلش — لازم إنترنت أول مرة<br>
+- أو ملف shops.json مش مرفوع على المستودع — اتأكد إنه موجود في المستودع على فرع main<br>
+- لو التوقف مستمر والعميل كان شغال قبل كده: هيشتغل بوضع التحقق المؤقت لحد 7 أيام
+</div></details>
+<details><summary>«حفظ على GitHub» بيطلع 401 أو 403</summary>
+<div class="inner" style="margin-top:8px">
+- التوكن منتهي الصلاحية أو مش واخد صلاحية <b>Contents: Read and write</b> على مستودع Store-System — اعمله من جديد (خطوة 4 أعلاه)
+</div></details>
+<details><summary>عايز أنقل بيانات محل لجهاز جديد</summary>
+<div class="inner" style="margin-top:8px">
+من الجهاز القديم: صفحة «البيانات» ← نسخة احتياطية كاملة (ملف JSON). من الجهاز الجديد: ادخل بالاسم والكود ← صفحة «البيانات» ← استعادة نسخة احتياطية.
+</div></details>
+<details><summary>نسيت كلمة سر لوحة المالك</summary>
+<div class="inner" style="margin-top:8px">
+في شاشة دخول اللوحة اضغط <b>«نسيت كلمة السر؟ إعادة تعيين»</b> ← أكد ← اعمل كلمة سر جديدة — بيانات المحلات والتوكن المحفوظة في نفس المتصفح هتفضل زي ما هي.<br>
+لو فتحت اللوحة من متصفح جديد (فاضي): هتطلب منك كلمة سر جديدة على طول، واضغط «جلب آخر نسخة من GitHub» لترجيع المحلات — بس خد بالك: الأكواد بتتخزن مشفرة، فالمتصفح الجديد مش هيشوف أكواد المحلات القديمة (العملاء عندهم الكودات، ولو عايز كود جديد لمحل استخدم أيقونة 🔑).
+</div></details>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">10) صفحات برنامج المحل — نظام ملابس كامل (اللي العميل بيشوفها)</h2>
+<ul class="steps">
+<li><b>الأصناف بنظام المقاسات والألوان:</b> كل صنف بيه المقاس (S/M/L/42/43…) واللون والباركود — والصفحة فيها <b>مولد المقاسات والألوان</b>: تكتب اسم الصنف والسعر والمقاسات والألوان («S, M, L» × «أبيض, أسود») فيولّدك كل التركيبات أصناف جاهزة في ثانية</li>
+<li><b>الكاشير:</b> يعرض المقاس واللون على كل كارت، بحث بالاسم أو الباركود، خصم وضريبة، تعليق فاتورة، وإيصال حراري 80مم</li>
+<li><b>المخزون بالمقاس:</b> الكمية بتتحسب لكل مقاس ولون لوحدهم، جرد وتسويات وتنبيهات نفاده</li>
+<li><b>أقسام ملابس جاهزة</b> (رجالي، نسائي، أطفال، تيشيرتات، بناطيل…) بزرار واحد</li>
+<li><b>والباقي كامل:</b> مشتريات وموردين وكشوف حساب، مبيعات مع إلغاء وإرجاع، عملاء وديون وتحصيل، مصاريف، تقارير أرباح بمخارج Excel وطباعة، نسخ احتياطية، وإعدادات كاملة (عملة، ضريبة، قفل برقم سري…)</li>
+</ul>
+</div>
+
+<div class="tip" style="text-align:center">عايز تجرّب بسرعة؟ افتح لوحة المالك ← ضيف محل باسم «محل تجريبي» ← احفظ على GitHub ← افتح البرنامج وادخل بـ «محل تجريبي» والكود اللي ظهرلك ← اعمل ربط الجهاز بالخطوات اللي في القسم 6.</div>
+
+</div>
+</body>
+</html>
