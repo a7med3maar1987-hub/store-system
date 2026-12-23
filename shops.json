@@ -1,5 +1,16 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-23T09:51:27.656Z",
-  "shops": []
+  "updatedAt": "2026-12-23T09:51:48.542Z",
+  "shops": [
+    {
+      "id": "shmxzydx2foc15",
+      "name": "kkk",
+      "phone": "",
+      "notes": "",
+      "active": true,
+      "expiresAt": "2027-01-22T09:51:39.687Z",
+      "createdAt": "2026-12-23T09:51:39.687Z",
+      "codeHash": "e018cd8a1696ceff4a7e2f732d5f3453d30039133f4971e964ad1903ef781be9"
+    }
+  ]
 }
