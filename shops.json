@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-23T09:51:48.542Z",
+  "updatedAt": "2026-12-23T09:54:30.327Z",
   "shops": [
     {
       "id": "shmxzydx2foc15",
@@ -10,6 +10,8 @@
       "active": true,
       "expiresAt": "2027-01-22T09:51:39.687Z",
       "createdAt": "2026-12-23T09:51:39.687Z",
+      "deviceHash": "8525e1f656d702189670b325aa63cb0e536d26f8630b94b19fb2b83b2d2b489d",
+      "deviceBoundAt": "2026-12-23T09:53:59.055Z",
       "codeHash": "e018cd8a1696ceff4a7e2f732d5f3453d30039133f4971e964ad1903ef781be9"
     }
   ]
