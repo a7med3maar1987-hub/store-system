@@ -133,6 +133,28 @@ details.help summary{cursor:pointer;font-weight:800;font-size:.88rem;color:var(-
 details.help .inner{margin-top:10px}
 .theme-toggle{background:var(--card-2);border:1px solid var(--border);color:var(--text-2);width:38px;height:38px;border-radius:11px;cursor:pointer;font-size:1.05rem;display:flex;align-items:center;justify-content:center}
 @media (max-width:640px){.wrap{padding:14px 10px 50px}.topbar-c h1{font-size:1.2rem}.card{padding:14px}}
+
+/* ==================== Pro additions ==================== */
+.btn svg{width:16px;height:16px;flex-shrink:0}
+.btn-sm svg{width:14px;height:14px}
+.btn-icon svg{width:15px;height:15px}
+.stat{display:flex;align-items:center;gap:12px;transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.stat .si{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stat .si svg{width:21px;height:21px}
+.stat .si.green{background:var(--primary-soft);color:var(--primary)}
+.stat .si.red{background:var(--danger-soft);color:var(--danger)}
+.stat .si.orange{background:var(--accent-soft);color:var(--accent)}
+.stat .si.blue{background:var(--info-soft);color:var(--info)}
+.last-push{display:inline-flex;align-items:center;gap:7px;background:var(--card-2);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-size:.76rem;font-weight:700;color:var(--text-2)}
+.last-push svg{width:14px;height:14px;color:var(--primary)}
+.ver-c{font-size:.72rem;font-weight:800;color:var(--text-3);text-align:center;padding:10px 0 0;border-top:1px dashed var(--border);margin-top:8px}
+#print-area{display:none}
+@media print{
+  body *{visibility:hidden}
+  #print-area,#print-area *{visibility:visible}
+  #print-area{display:block!important;position:absolute;top:0;right:0;width:100%}
+}
 </style>
 </head>
 <body>
@@ -189,6 +211,7 @@ details.help .inner{margin-top:10px}
         <option value="expired">⏰ منتهي</option>
         <option value="soon">⚠️ قرب ينتهي (30 يوم)</option>
       </select>
+      <button class="btn btn-ghost btn-sm" id="btn-export" title="تصدير قائمة المحلات لملف Excel">تصدير Excel</button>
     </div>
     <div class="tbl-wrap"><table><thead><tr>
       <th>المحل</th><th>الهاتف</th><th>كود التفعيل</th><th>انتهاء الاشتراك</th><th>الحالة</th><th>الإجراءات</th>
@@ -210,12 +233,13 @@ details.help .inner{margin-top:10px}
         </div>
       </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-      <button class="btn btn-ghost btn-sm" id="btn-gh-test">🔌 اختبار الاتصال</button>
-      <button class="btn btn-primary btn-sm" id="btn-gh-push">🚀 حفظ على GitHub</button>
-      <button class="btn btn-ghost btn-sm" id="btn-gh-pull">⬇️ جلب آخر نسخة من GitHub</button>
-      <button class="btn btn-ghost btn-sm" id="btn-manual-dl">💾 تنزيل shops.json يدويًا</button>
-      <button class="btn btn-ghost btn-sm" id="btn-manual-up">📂 رفع ملف يدويًا</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center">
+      <button class="btn btn-ghost btn-sm" id="btn-gh-test">اختبار الاتصال</button>
+      <button class="btn btn-primary btn-sm" id="btn-gh-push">حفظ على GitHub</button>
+      <button class="btn btn-ghost btn-sm" id="btn-gh-pull">جلب آخر نسخة من GitHub</button>
+      <button class="btn btn-ghost btn-sm" id="btn-manual-dl">تنزيل shops.json يدويًا</button>
+      <button class="btn btn-ghost btn-sm" id="btn-manual-up">رفع ملف يدويًا</button>
+      <span class="last-push hidden" id="last-push"></span>
     </div>
     <div id="gh-status" style="margin-top:12px;font-size:.84rem;font-weight:700;min-height:20px"></div>
     <details class="help">
@@ -245,10 +269,12 @@ details.help .inner{margin-top:10px}
         </ol>
       </div>
     </details>
+    <div class="ver-c">بوتيك برو — لوحة المالك • الإصدار 4 Pro • أداة سرية لا تُشارك مع أي عميل</div>
   </div>
 </div>
 
 <input type="file" id="restore-file" accept=".json,application/json" style="display:none">
+<div id="print-area"></div>
 
 <script>
 'use strict';
@@ -361,6 +387,30 @@ function genCode() {
   return 'SMP-' + pick() + '-' + pick();
 }
 
+/* ---------------- icons (SVG) ---------------- */
+const IC = {
+  crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  plug: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>',
+  rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>',
+  pull: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 0 0 14.85-3.36L23 6M1 14l4.64 4.36A9 9 0 0 0 20.49 11"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.246-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'
+};
+
 /* ---------------- render ---------------- */
 function daysLeft(expiresAt) {
   if (!expiresAt) return null;
@@ -389,16 +439,18 @@ function filteredShops() {
 }
 function renderStats() {
   const all = SHOPS.shops;
+  const bound = all.filter(s => s.deviceHash).length;
   const act = all.filter(s => s.active && shopState(s).label === 'نشط').length;
   const off = all.filter(s => !s.active).length;
   const soon = all.filter(s => daysLeft(s.expiresAt) !== null && daysLeft(s.expiresAt) <= 30 && daysLeft(s.expiresAt) > 0).length;
   const exp = all.filter(s => daysLeft(s.expiresAt) !== null && daysLeft(s.expiresAt) <= 0).length;
   $('#stats').innerHTML = `
-  <div class="stat blue"><b>${all.length}</b><span>إجمالي المحلات</span></div>
-  <div class="stat green"><b>${act}</b><span>نشط</span></div>
-  <div class="stat red"><b>${off}</b><span>موقوف</span></div>
-  <div class="stat orange"><b>${soon}</b><span>قرب ينتهي</span></div>
-  <div class="stat red"><b>${exp}</b><span>منتهي</span></div>`;
+  <div class="stat blue"><div class="si blue">${IC.store}</div><div><b>${all.length}</b><span>إجمالي المحلات</span></div></div>
+  <div class="stat green"><div class="si green">${IC.check}</div><div><b>${act}</b><span>نشط</span></div></div>
+  <div class="stat red"><div class="si red">${IC.pause}</div><div><b>${off}</b><span>موقوف</span></div></div>
+  <div class="stat orange"><div class="si orange">${IC.calendar}</div><div><b>${soon}</b><span>قرب ينتهي (30 يوم)</span></div></div>
+  <div class="stat red"><div class="si red">${IC.key}</div><div><b>${exp}</b><span>منتهي</span></div></div>
+  <div class="stat blue"><div class="si blue">${IC.phone}</div><div><b>${bound}</b><span>مربوط بجهاز</span></div></div>`;
 }
 function renderTable() {
   const list = filteredShops();
@@ -412,12 +464,14 @@ function renderTable() {
       <td>${s.expiresAt ? esc(String(s.expiresAt).slice(0, 10)) + (dl !== null ? '<br><small class="hint">متبقي ' + dl + ' يوم</small>' : '') : '<span class="badge b-green">دائم</span>'}</td>
       <td><span class="badge ${st.cls}">${st.label}</span></td>
       <td><div class="actions">
-        ${s.active ? `<button class="btn btn-ghost btn-sm" onclick="toggleShop('${s.id}')" title="إيقاف">⏸ إيقاف</button>` : `<button class="btn btn-primary btn-sm" onclick="toggleShop('${s.id}')" title="تشغيل">▶ تشغيل</button>`}
-        <button class="btn btn-ghost btn-sm" onclick="renewShop('${s.id}')">📅 تجديد</button>
-        <button class="btn btn-ghost btn-sm btn-icon" onclick="editShop('${s.id}')" title="تعديل">✏️</button>
-        <button class="btn btn-ghost btn-sm btn-icon" onclick="bindDevice('${s.id}')" title="ربط الجهاز">📱</button>
-        <button class="btn btn-ghost btn-sm btn-icon" onclick="regenCode('${s.id}')" title="كود جديد">🔑</button>
-        <button class="btn btn-danger btn-sm btn-icon" onclick="delShop('${s.id}')" title="حذف">🗑</button>
+        ${s.active ? `<button class="btn btn-ghost btn-sm" onclick="toggleShop('${s.id}')" title="إيقاف">${IC.pause} إيقاف</button>` : `<button class="btn btn-primary btn-sm" onclick="toggleShop('${s.id}')" title="تشغيل">${IC.play} تشغيل</button>`}
+        <button class="btn btn-ghost btn-sm" onclick="renewShop('${s.id}')">${IC.calendar} تجديد</button>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="editShop('${s.id}')" title="تعديل">${IC.edit}</button>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="waShop('${s.id}')" title="إرسال بيانات الدخول واتساب">${IC.wa}</button>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="printShop('${s.id}')" title="طباعة كرت المحل">${IC.print}</button>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="bindDevice('${s.id}')" title="ربط الجهاز">${IC.phone}</button>
+        <button class="btn btn-ghost btn-sm btn-icon" onclick="regenCode('${s.id}')" title="كود جديد">${IC.key}</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="delShop('${s.id}')" title="حذف">${IC.trash}</button>
       </div></td>
     </tr>`;
   }).join('');
@@ -428,6 +482,76 @@ function copyCode(code) {
   const done = () => toast('تم نسخ الكود: ' + code);
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(done);
   else done();
+}
+
+/* ---------------- إرسال واتساب + كرت مطبوع + تصدير Excel + آخر نشر ---------------- */
+function waShop(id) {
+  const s = SHOPS.shops.find(x => x.id === id);
+  if (!s) return;
+  if (!s.phone) { toast('المحل ده مش مسجل له تليفون — عدّل بياناته وضيف التليفون الأول', 'error'); return; }
+  let ph = String(s.phone).replace(/\D/g, '');
+  if (ph.startsWith('00')) ph = ph.slice(2);
+  if (ph.startsWith('0')) ph = '20' + ph.slice(1);
+  const dl = daysLeft(s.expiresAt);
+  const msg = 'أهلاً بيك في نظام بوتيك برو لإدارة محلات الملابس 👕\n\n' +
+    'بيانات الدخول بتاعتك:\n' +
+    '• اسم المحل: ' + s.name + '\n' +
+    '• كود التفعيل: ' + s.code + '\n' +
+    '• لينك البرنامج: ' + siteBase() + '\n' +
+    '• الاشتراك: ' + (s.expiresAt ? 'لحد ' + String(s.expiresAt).slice(0, 10) + (dl !== null ? ' (متبقي ' + dl + ' يوم)' : '') : 'دائم') + '\n\n' +
+    'افتح اللينك واكتب اسم المحل والكود زي ما هما مكتوبين بالظبط، أول مرة لازم النت شغال للتحقق وبعد كده البرنامج بيشتغل عادي أوف لاين.\n' +
+    'كود التفعيل سري — متديهوش لحد. لو احتجت أي حاجة كلمنا هنا. بالتوفيق!';
+  window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(msg), '_blank');
+  toast('فتحت واتساب برسالة جاهزة — راجعها واضغط إرسال');
+}
+function printShop(id) {
+  const s = SHOPS.shops.find(x => x.id === id);
+  if (!s) return;
+  const dl = daysLeft(s.expiresAt);
+  const stCell = 'border:1px solid #000;padding:8px 10px;font-weight:700;background:#f3f4f6;width:35%';
+  const valCell = 'border:1px solid #000;padding:8px 10px';
+  document.getElementById('print-area').innerHTML =
+    '<div style="width:180mm;margin:0 auto;font-family:Cairo,Tahoma,sans-serif;color:#000;direction:rtl;padding:18px 0">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:10px">' +
+    '<div style="font-size:24px;font-weight:800">بوتيك برو</div><div style="font-size:12px">نظام إدارة محلات الملابس</div></div>' +
+    '<h2 style="text-align:center;font-size:20px;margin:14px 0 4px">كرت بيانات المحل</h2>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:10px">' +
+    '<tr><td style="' + stCell + '">اسم المحل</td><td style="' + valCell + ';font-size:16px;font-weight:800">' + esc(s.name) + '</td></tr>' +
+    '<tr><td style="' + stCell + '">كود التفعيل</td><td style="' + valCell + ';font-size:18px;font-weight:800;letter-spacing:2px;direction:ltr;text-align:center">' + esc(s.code || '') + '</td></tr>' +
+    '<tr><td style="' + stCell + '">تليفون صاحب المحل</td><td style="' + valCell + '">' + esc(s.phone || '—') + '</td></tr>' +
+    '<tr><td style="' + stCell + '">لينك البرنامج</td><td style="' + valCell + ';direction:ltr;font-size:12.5px">' + esc(siteBase()) + '</td></tr>' +
+    '<tr><td style="' + stCell + '">الاشتراك</td><td style="' + valCell + '">' + (s.expiresAt ? 'لحد ' + String(s.expiresAt).slice(0, 10) + (dl !== null ? ' — متبقي ' + dl + ' يوم' : '') : 'دائم بدون انتهاء') + '</td></tr>' +
+    '</table>' +
+    '<div style="border:1px dashed #000;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:12.5px;line-height:1.9">' +
+    '<b>طريقة الدخول:</b> افتح اللينك ← اكتب اسم المحل بالظبط زي ما هو مكتوب فوق ← اكتب كود التفعيل كامل ← اضغط «دخول النظام».' +
+    ' أول مرة لازم النت يكون شغال للتحقق، وبعد كده البرنامج بيشتغل عادي حتى لو النت مقطوع.' +
+    ' <b>كود التفعيل سري — متعطيهوش لحد.</b></div>' +
+    '<div style="text-align:center;margin-top:16px;font-size:11px">تاريخ الطباعة: ' + new Date().toLocaleString('en-GB') + ' — للدعم الفني: واتساب 201281178606</div>' +
+    '</div>';
+  window.print();
+}
+function shopsExportCSV() {
+  const rows = [['اسم المحل', 'التليفون', 'كود التفعيل', 'الانتهاء', 'الحالة', 'مربوط بجهاز', 'ملاحظات']];
+  SHOPS.shops.forEach(s => {
+    const st = shopState(s);
+    rows.push([s.name, s.phone || '', s.code || '', s.expiresAt ? String(s.expiresAt).slice(0, 10) : 'دائم', st.label, s.deviceHash ? 'نعم' : 'لا', s.notes || '']);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(c => { c = String(c === undefined || c === null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'المحلات-' + todayStr() + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  toast('تم تنزيل ملف Excel بقائمة المحلات');
+}
+function renderLastPush() {
+  const el = $('#last-push');
+  if (!el) return;
+  const t = parseInt(localStorage.getItem('oc_lastpush_v2') || '0', 10);
+  if (!t) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.innerHTML = IC.check + ' آخر نشر على GitHub: ' + new Date(t).toLocaleString('ar-EG');
 }
 
 /* ---------------- shop CRUD ---------------- */
@@ -637,8 +761,8 @@ function ghStatus(html, cls) {
 }
 function ghBusy(btn, on, label) {
   btn.disabled = on;
-  if (on) { btn.dataset.old = btn.textContent; btn.innerHTML = '<span class="spin"></span> ' + (label || 'جاري…'); }
-  else btn.textContent = btn.dataset.old || btn.textContent;
+  if (on) { btn.dataset.old = btn.innerHTML; btn.innerHTML = '<span class="spin"></span> ' + (label || 'جاري…'); }
+  else btn.innerHTML = btn.dataset.old || btn.innerHTML;
 }
 function ghHeaders() {
   const c = ghCfg();
@@ -739,8 +863,10 @@ async function ghPush() {
     if (!res.ok) { const t = await res.text(); ghBusy(btn, false); ghStatus('⛔ فشل الرفع: ' + res.status + ' ' + esc(t.slice(0, 160)), 'err-msg'); return; }
     const j = await res.json();
     GITHUB_SHA = j.content && j.content.sha;
+    try { localStorage.setItem('oc_lastpush_v2', String(Date.now())); } catch (e) {}
     saveShops();
     ghBusy(btn, false);
+    renderLastPush();
     ghStatus('✅ اترفع بنجاح — Commit: <code class="k">' + esc((j.commit && j.commit.sha || '').slice(0, 8)) + '</code> — المحلات هتشوف التحديث خلال دقيقة تقريبًا', 'ok-msg');
     toast('تم النشر على GitHub');
   } catch (e) {
@@ -863,6 +989,7 @@ function enterApp() {
   const tok = localStorage.getItem(LS_TOKEN);
   if (tok) $('#gh-token').value = tok;
   renderAll();
+  renderLastPush();
   if (SHOPS.shops.length === 0) setTimeout(() => toast('ابدأ بإضافة أول محل — الكود بيتولد لوحده', 'info'), 500);
 }
 $('#g-save').addEventListener('click', gateSave);
@@ -885,6 +1012,22 @@ $('#btn-restore').addEventListener('click', manualImport);
 $('#btn-theme').addEventListener('click', toggleTheme);
 $('#search').addEventListener('input', renderTable);
 $('#filter').addEventListener('change', renderTable);
+$('#btn-export').addEventListener('click', shopsExportCSV);
+
+/* تعبئة أيقونات SVG في الأزرار الثابتة */
+(function fillIcons() {
+  const put = (id, svg, txt) => { const el = document.getElementById(id); if (el && !el.innerHTML.trim()) el.innerHTML = svg + (txt || ''); };
+  put('btn-add', IC.plus, ' إضافة محل');
+  put('btn-backup', IC.download, ' نسخة احتياطية');
+  put('btn-restore', IC.upload, ' استعادة');
+  put('btn-pass', IC.key, ' كلمة السر');
+  put('btn-gh-test', IC.plug, ' اختبار الاتصال');
+  put('btn-gh-push', IC.rocket, ' حفظ على GitHub');
+  put('btn-gh-pull', IC.pull, ' جلب آخر نسخة من GitHub');
+  put('btn-manual-dl', IC.download, ' تنزيل shops.json يدويًا');
+  put('btn-manual-up', IC.upload, ' رفع ملف يدويًا');
+  put('btn-export', IC.file, ' تصدير Excel');
+})();
 $('#btn-gh-test').addEventListener('click', ghTest);
 $('#btn-gh-push').addEventListener('click', ghPush);
 $('#btn-gh-pull').addEventListener('click', ghPull);
