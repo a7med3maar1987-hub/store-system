@@ -148,6 +148,39 @@ details.help .inner{margin-top:10px}
 .stat .si.blue{background:var(--info-soft);color:var(--info)}
 .last-push{display:inline-flex;align-items:center;gap:7px;background:var(--card-2);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-size:.76rem;font-weight:700;color:var(--text-2)}
 .last-push svg{width:14px;height:14px;color:var(--primary)}
+/* ==================== Pro additions (v5) ==================== */
+::selection{background:rgba(16,185,129,.25);color:inherit}
+:where(button,input,select,textarea):focus-visible{outline:2.5px solid var(--primary);outline-offset:2px;border-radius:8px}
+#gate::before,#gate::after{content:'';position:absolute;border-radius:50%;filter:blur(75px);pointer-events:none;animation:orbFloat 15s ease-in-out infinite alternate;z-index:0}
+#gate::before{width:430px;height:430px;background:rgba(16,185,129,.30);top:-150px;left:-120px}
+#gate::after{width:380px;height:380px;background:rgba(245,158,11,.20);bottom:-140px;right:-110px;animation-delay:-7.5s}
+@keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(34px,24px) scale(1.13)}}
+.g-card{position:relative;z-index:1;overflow:hidden}
+.g-card::before{content:'';position:absolute;top:0;right:0;left:0;height:4px;background:linear-gradient(90deg,#059669,#34d399,#f59e0b,#2563eb);background-size:200% 100%;animation:gradShift 7s linear infinite}
+@keyframes gradShift{from{background-position:0% 0}to{background-position:200% 0}}
+.g-icon{position:relative}
+.g-icon svg{width:42px;height:42px;color:#fff}
+.g-icon::after{content:'';position:absolute;inset:0;border-radius:24px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 48%,transparent 62%);transform:translateX(-130%);animation:logoShine 4.5s ease-in-out infinite}
+@keyframes logoShine{0%,55%{transform:translateX(-130%)}75%,100%{transform:translateX(130%)}}
+.stat.violet b{color:var(--violet)}
+.stat .si.violet{background:var(--violet-soft);color:var(--violet)}
+.alert-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;margin-bottom:8px;font-size:.84rem;font-weight:700;background:var(--card-2);border:1px solid var(--border)}
+.alert-row svg{width:18px;height:18px;flex-shrink:0}
+.alert-row .ar-txt{flex:1;min-width:0}
+.alert-row .ar-txt small{display:block;font-weight:600;color:var(--text-3);font-size:.72rem;margin-top:1px}
+#alerts-title svg{width:21px;height:21px;color:var(--danger);flex-shrink:0}
+.alert-row.crit{border-color:rgba(220,38,38,.4);background:var(--danger-soft)}.alert-row.crit svg{color:var(--danger)}
+.alert-row.warn{border-color:rgba(245,158,11,.45);background:var(--accent-soft)}.alert-row.warn svg{color:var(--accent)}
+.alert-row.info{border-color:rgba(37,99,235,.4);background:var(--info-soft)}.alert-row.info svg{color:var(--info)}
+.alert-row .nbtn{margin-right:auto;flex-shrink:0}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--primary)}
+.sort-arrow{font-size:.62rem;opacity:.85;margin-right:3px}
+tbody tr:nth-child(even){background:rgba(148,163,184,.045)}
+.log-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:11px;background:var(--card-2);border:1px solid var(--border);margin-bottom:8px;font-size:.82rem}
+.log-item svg{width:16px;height:16px;color:var(--primary);flex-shrink:0;margin-top:2px}
+.log-item .lt{font-size:.7rem;color:var(--text-3);font-weight:700;white-space:nowrap;margin-right:auto;direction:ltr}
+@media (prefers-reduced-motion:reduce){#gate::before,#gate::after,.g-card::before,.g-icon::after{animation:none}}
 .ver-c{font-size:.72rem;font-weight:800;color:var(--text-3);text-align:center;padding:10px 0 0;border-top:1px dashed var(--border);margin-top:8px}
 #print-area{display:none}
 @media print{
@@ -162,7 +195,7 @@ details.help .inner{margin-top:10px}
 <!-- ==================== GATE ==================== -->
 <div id="gate">
   <div class="g-card">
-    <div class="g-icon">👑</div>
+    <div class="g-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></div>
     <h1>لوحة المالك</h1>
     <p>إدارة تراخيص المحلات — إضافة، إيقاف، تجديد، ورفع مباشر على GitHub</p>
     <div id="gate-set" class="hidden">
@@ -194,11 +227,17 @@ details.help .inner{margin-top:10px}
       <button class="btn btn-ghost btn-sm" id="btn-backup">💾 نسخة احتياطية</button>
       <button class="btn btn-ghost btn-sm" id="btn-restore">📥 استعادة</button>
       <button class="btn btn-ghost btn-sm" id="btn-pass">🔑 كلمة السر</button>
+      <button class="btn btn-ghost btn-sm" id="btn-log"></button>
       <button class="btn btn-primary btn-sm" id="btn-add">➕ إضافة محل</button>
     </div>
   </div>
 
   <div class="stats" id="stats"></div>
+
+  <div class="card hidden" id="alerts-card">
+    <h2 id="alerts-title"></h2>
+    <div id="alerts-list"></div>
+  </div>
 
   <div class="card">
     <h2>🏪 المحلات المشتركة</h2>
@@ -213,8 +252,13 @@ details.help .inner{margin-top:10px}
       </select>
       <button class="btn btn-ghost btn-sm" id="btn-export" title="تصدير قائمة المحلات لملف Excel">تصدير Excel</button>
     </div>
-    <div class="tbl-wrap"><table><thead><tr>
-      <th>المحل</th><th>الهاتف</th><th>كود التفعيل</th><th>انتهاء الاشتراك</th><th>الحالة</th><th>الإجراءات</th>
+    <div class="tbl-wrap"><table><thead id="thead"><tr>
+      <th class="sortable" data-k="name">المحل <span class="sort-arrow"></span></th>
+      <th class="sortable" data-k="phone">الهاتف <span class="sort-arrow"></span></th>
+      <th>كود التفعيل</th>
+      <th class="sortable" data-k="exp">انتهاء الاشتراك <span class="sort-arrow"></span></th>
+      <th class="sortable" data-k="state">الحالة <span class="sort-arrow"></span></th>
+      <th>الإجراءات</th>
     </tr></thead><tbody id="tbody"></tbody></table></div>
     <div class="empty hidden" id="empty">🏪 مفيش محلات لسه — ابدأ بإضافة أول محل من الزرار الأخضر</div>
   </div>
@@ -269,7 +313,7 @@ details.help .inner{margin-top:10px}
         </ol>
       </div>
     </details>
-    <div class="ver-c">بوتيك برو — لوحة المالك • الإصدار 4 Pro • أداة سرية لا تُشارك مع أي عميل</div>
+    <div class="ver-c">بوتيك برو — لوحة المالك • الإصدار 5 Pro • أداة سرية لا تُشارك مع أي عميل</div>
   </div>
 </div>
 
@@ -325,6 +369,43 @@ function toast(msg, type = 'success') {
     ';border-radius:13px;padding:13px 18px;font-size:.88rem;font-weight:700;box-shadow:var(--shadow-lg);max-width:360px;animation:fadeUp .3s';
   document.body.appendChild(el);
   setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 3600);
+}
+
+/* ---------------- activity log (سجل العمليات) ---------------- */
+const LS_LOG = 'oc_logs_v2';
+let LOGS = [];
+try { LOGS = JSON.parse(localStorage.getItem(LS_LOG) || '[]'); } catch (e) { LOGS = []; }
+function logAct(icon, msg) {
+  LOGS.unshift({ t: Date.now(), icon, msg });
+  if (LOGS.length > 400) LOGS.length = 400;
+  try { localStorage.setItem(LS_LOG, JSON.stringify(LOGS)); } catch (e) {}
+}
+function showLog() {
+  const body = LOGS.length
+    ? '<div style="max-height:52vh;overflow-y:auto">' + LOGS.map(l =>
+        '<div class="log-item">' + (IC[l.icon] || IC.check) + '<div style="flex:1;min-width:0;font-weight:700">' + esc(l.msg) + '</div><span class="lt">' + new Date(l.t).toLocaleString('en-GB') + '</span></div>').join('') + '</div>'
+    : '<div class="empty">مفيش عمليات مسجلة لسه — كل إضافة أو تعديل أو تجديد أو حفظ على GitHub بيتسجل هنا تلقائيًا</div>';
+  Modal.open('سجل العمليات — آخر ' + LOGS.length + ' حركة', body,
+    '<button class="btn btn-ghost" onclick="logExport()">تصدير Excel</button><button class="btn btn-danger" onclick="logClear()">مسح السجل</button><button class="btn btn-primary" onclick="Modal.close()">إغلاق</button>', { size: 'sm' });
+}
+function logExport() {
+  const rows = [['الوقت', 'العملية']];
+  LOGS.forEach(l => rows.push([new Date(l.t).toLocaleString('en-GB'), l.msg]));
+  const csv = '\uFEFF' + rows.map(r => r.map(c => { c = String(c === undefined || c === null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'سجل-العمليات-' + todayStr() + '.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  toast('تم تنزيل سجل العمليات');
+}
+function logClear() {
+  if (!confirm('مسح كل سجل العمليات؟')) return;
+  LOGS = [];
+  try { localStorage.removeItem(LS_LOG); } catch (e) {}
+  Modal.close();
+  toast('تم مسح السجل');
 }
 
 /* ---------------- gate (owner password) ---------------- */
@@ -389,6 +470,8 @@ function genCode() {
 
 /* ---------------- icons (SVG) ---------------- */
 const IC = {
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
   crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
@@ -444,16 +527,19 @@ function renderStats() {
   const off = all.filter(s => !s.active).length;
   const soon = all.filter(s => daysLeft(s.expiresAt) !== null && daysLeft(s.expiresAt) <= 30 && daysLeft(s.expiresAt) > 0).length;
   const exp = all.filter(s => daysLeft(s.expiresAt) !== null && daysLeft(s.expiresAt) <= 0).length;
+  const perm = all.filter(s => !s.expiresAt).length;
   $('#stats').innerHTML = `
   <div class="stat blue"><div class="si blue">${IC.store}</div><div><b>${all.length}</b><span>إجمالي المحلات</span></div></div>
   <div class="stat green"><div class="si green">${IC.check}</div><div><b>${act}</b><span>نشط</span></div></div>
   <div class="stat red"><div class="si red">${IC.pause}</div><div><b>${off}</b><span>موقوف</span></div></div>
   <div class="stat orange"><div class="si orange">${IC.calendar}</div><div><b>${soon}</b><span>قرب ينتهي (30 يوم)</span></div></div>
   <div class="stat red"><div class="si red">${IC.key}</div><div><b>${exp}</b><span>منتهي</span></div></div>
-  <div class="stat blue"><div class="si blue">${IC.phone}</div><div><b>${bound}</b><span>مربوط بجهاز</span></div></div>`;
+  <div class="stat blue"><div class="si blue">${IC.phone}</div><div><b>${bound}</b><span>مربوط بجهاز</span></div></div>
+  <div class="stat violet"><div class="si violet">${IC.shield}</div><div><b>${perm}</b><span>دائم بدون انتهاء</span></div></div>`;
 }
 function renderTable() {
-  const list = filteredShops();
+  const list = applySort(filteredShops());
+  renderSortArrows();
   $('#tbody').innerHTML = list.map(s => {
     const st = shopState(s);
     const dl = daysLeft(s.expiresAt);
@@ -477,7 +563,55 @@ function renderTable() {
   }).join('');
   $('#empty').classList.toggle('hidden', list.length > 0);
 }
-function renderAll() { renderStats(); renderTable(); }
+function renderAlerts() {
+  const card = $('#alerts-card'), list = $('#alerts-list');
+  if (!card || !list) return;
+  const items = [];
+  for (const s of SHOPS.shops) {
+    const dl = daysLeft(s.expiresAt);
+    if (s.active && dl !== null && dl <= 0) items.push({ cls: 'crit', icon: 'key', txt: 'اشتراك منتهي: ' + s.name, sub: 'انتهى يوم ' + String(s.expiresAt).slice(0, 10) + ' — البرنامج مقفول عند العميل', btn: 'تجديد سريع', act: `renewShop('${s.id}')` });
+    else if (s.active && dl !== null && dl <= 7) items.push({ cls: 'warn', icon: 'calendar', txt: 'ينتهي خلال ' + dl + ' يوم: ' + s.name, sub: 'آخر يوم للاشتراك: ' + String(s.expiresAt).slice(0, 10), btn: 'تجديد سريع', act: `renewShop('${s.id}')` });
+    if (s.active && !s.deviceHash) items.push({ cls: 'info', icon: 'phone', txt: 'جهاز مش مربوط: ' + s.name, sub: 'الكود شغال على أي جهاز لحد ما تربطه — الأفضل تربطه أول يوم', btn: 'ربط جهاز', act: `bindDevice('${s.id}')` });
+    if (!s.active) items.push({ cls: 'crit', icon: 'pause', txt: 'محل موقوف: ' + s.name, sub: 'البرنامج مقفول عنده — شغّله من الزرار أو احذفه', btn: 'تشغيل', act: `toggleShop('${s.id}')` });
+  }
+  if (!items.length) { card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  $('#alerts-title').innerHTML = IC.alert + ' تنبيهات ذكية — ' + items.length + ' حاجة محتاجة انتباه';
+  list.innerHTML = items.map(a =>
+    '<div class="alert-row ' + a.cls + '">' + (IC[a.icon] || IC.check) + '<div class="ar-txt">' + esc(a.txt) + '<small>' + esc(a.sub) + '</small></div><button class="btn btn-ghost btn-sm nbtn" onclick="' + a.act + '">' + a.btn + '</button></div>'
+  ).join('');
+}
+let SORT = { key: 'created', dir: -1 };
+function stateRank(s) {
+  const st = shopState(s);
+  if (st.cls === 'b-red') return 2;
+  if (st.cls === 'b-orange') return 1;
+  if (st.cls === 'b-gray') return 3;
+  return 0;
+}
+function applySort(list) {
+  const k = SORT.key, dir = SORT.dir;
+  list.sort((a, b) => {
+    if (k === 'name') return dir * String(a.name || '').localeCompare(String(b.name || ''), 'ar');
+    if (k === 'phone') return dir * String(a.phone || '').localeCompare(String(b.phone || ''), 'en');
+    if (k === 'exp') {
+      const va = a.expiresAt || '', vb = b.expiresAt || '';
+      if (va === vb) return 0;
+      if (!va) return 1; if (!vb) return -1;
+      return dir * (va < vb ? -1 : 1);
+    }
+    if (k === 'state') return dir * (stateRank(a) - stateRank(b));
+    return dir * (String(a.createdAt || '') < String(b.createdAt || '') ? -1 : 1);
+  });
+  return list;
+}
+function renderSortArrows() {
+  document.querySelectorAll('#thead th.sortable').forEach(th => {
+    const ar = th.querySelector('.sort-arrow');
+    if (ar) ar.textContent = (th.dataset.k === SORT.key) ? (SORT.dir === 1 ? '▲' : '▼') : '';
+  });
+}
+function renderAll() { renderStats(); renderAlerts(); renderTable(); }
 function copyCode(code) {
   const done = () => toast('تم نسخ الكود: ' + code);
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(done);
@@ -582,6 +716,7 @@ function saveNewShop() {
     createdAt: new Date().toISOString()
   };
   SHOPS.shops.push(shop);
+  logAct('plus', 'إضافة محل جديد: ' + name + ' — كود: ' + code);
   Modal.close();
   saveShops('تم إضافة المحل');
   showCodeBox(shop);
@@ -624,6 +759,7 @@ function saveEditShop(id) {
   s.notes = $('#m-notes').value.trim();
   const exp = $('#m-exp').value;
   s.expiresAt = exp ? new Date(exp + 'T23:59:59').toISOString() : null;
+  logAct('edit', 'تعديل بيانات محل: ' + name);
   Modal.close();
   saveShops('تم حفظ التعديلات');
   markDirty();
@@ -632,6 +768,7 @@ function toggleShop(id) {
   const s = SHOPS.shops.find(x => x.id === id);
   if (!s) return;
   s.active = !s.active;
+  logAct(s.active ? 'play' : 'pause', (s.active ? 'تشغيل' : 'إيقاف') + ' محل: ' + s.name);
   saveShops(s.active ? 'تم تشغيل المحل — اضغط «حفظ على GitHub» للتفعيل عنده' : 'تم إيقاف المحل — اضغط «حفظ على GitHub» عشان يتقفل عنده');
   markDirty();
 }
@@ -662,6 +799,7 @@ function saveRenew(id) {
     s.expiresAt = new Date(base.getTime() + months * 30 * 86400000).toISOString();
   }
   s.active = true;
+  logAct('calendar', 'تجديد اشتراك: ' + s.name + ' — لحد ' + String(s.expiresAt).slice(0, 10));
   Modal.close();
   saveShops('تم التجديد لحد ' + String(s.expiresAt).slice(0, 10));
   markDirty();
@@ -673,6 +811,7 @@ function regenCode(id) {
   let code = genCode();
   while (SHOPS.shops.some(x => x.code === code)) code = genCode();
   s.code = code;
+  logAct('key', 'توليد كود جديد لمحل: ' + s.name);
   saveShops('تم توليد كود جديد');
   showCodeBox(s);
   markDirty();
@@ -681,6 +820,7 @@ function delShop(id) {
   const s = SHOPS.shops.find(x => x.id === id);
   if (!s) return;
   if (!confirm('حذف المحل "' + s.name + '" نهائيًا؟ — البرنامج عنده هيتقفل بعد الحفظ على GitHub')) return;
+  logAct('trash', 'حذف محل نهائيًا: ' + s.name);
   SHOPS.shops = SHOPS.shops.filter(x => x.id !== id);
   saveShops('تم حذف المحل');
   markDirty();
@@ -706,6 +846,7 @@ async function bindDeviceSave(id) {
   if (dc.length < 10) { toast('كود الجهاز مش مظبوط — الصق الكود كامل زي ما العميل بعته', 'error'); return; }
   s.deviceHash = await sha256Hex(dc);
   s.deviceBoundAt = new Date().toISOString();
+  logAct('phone', 'ربط جهاز محل: ' + s.name);
   Modal.close();
   saveShops('تم ربط الجهاز — اضغط «حفظ على GitHub» عشان يشتغل عند العميل');
   markDirty();
@@ -716,6 +857,7 @@ async function unbindDevice(id) {
   if (!confirm('فك ربط جهاز "' + s.name + '"؟ — العميل هيعمل ربط جديد من جهازه')) return;
   delete s.deviceHash;
   delete s.deviceBoundAt;
+  logAct('phone', 'فك ربط جهاز: ' + s.name);
   Modal.close();
   saveShops('تم فك الربط — متنساش تحفظ على GitHub');
   markDirty();
@@ -864,6 +1006,7 @@ async function ghPush() {
     const j = await res.json();
     GITHUB_SHA = j.content && j.content.sha;
     try { localStorage.setItem('oc_lastpush_v2', String(Date.now())); } catch (e) {}
+    logAct('rocket', 'نشر على GitHub — ' + SHOPS.shops.length + ' محل');
     saveShops();
     ghBusy(btn, false);
     renderLastPush();
@@ -899,6 +1042,7 @@ async function ghPull() {
     const extraMsg = localOnly.length ? '\n\nملحوظة: عندك ' + localOnly.length + ' محل محلي مش موجود على GitHub — هيتحفظ معاهم' : '';
     if (!confirm('هيجيب آخر نسخة من GitHub: ' + data.shops.length + ' محل' + (localOnly.length ? ' + ' + localOnly.length + ' محلي جديد' : '') + '.' + extraMsg + '\n\nمتابعة؟')) return;
     SHOPS = { version: data.version || 2, updatedAt: data.updatedAt || new Date().toISOString(), shops: merged.concat(localOnly) };
+    logAct('pull', 'جلب آخر نسخة من GitHub — ' + (merged.length + localOnly.length) + ' محل');
     saveShops('تم الجلب من GitHub');
     GITHUB_SHA = j.sha;
     ghStatus('✅ اتجاب آخر نسخة — عدد المحلات: <b>' + (merged.length + localOnly.length) + '</b>' + (localOnly.length ? ' (منهم ' + localOnly.length + ' محلي جديد)' : ''), 'ok-msg');
@@ -932,6 +1076,7 @@ $('#restore-file').addEventListener('change', e => {
       if (!Array.isArray(j.shops)) throw new Error('صيغة غير صالحة — الملف لازم يكون shops.json بنفس الصيغة');
       if (!confirm('هيستبدل قائمة المحلات الحالية بـ ' + j.shops.length + ' محل من الملف. متابعة؟')) return;
       SHOPS = { version: 2, updatedAt: j.updatedAt || new Date().toISOString(), shops: j.shops };
+      logAct('upload', 'استيراد ملف يدوي — ' + j.shops.length + ' محل');
       saveShops('تم الاستيراد — متنساش تحفظ على GitHub');
       markDirty();
     } catch (err) { toast('ملف غير صالح: ' + err.message, 'error'); }
@@ -948,6 +1093,7 @@ function backupData() {
   a.download = 'لوحة-المالك-نسخة-' + todayStr() + '.json';
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  logAct('download', 'تنزيل نسخة احتياطية كاملة');
   toast('تم تنزيل النسخة الاحتياطية');
 }
 
@@ -1013,6 +1159,14 @@ $('#btn-theme').addEventListener('click', toggleTheme);
 $('#search').addEventListener('input', renderTable);
 $('#filter').addEventListener('change', renderTable);
 $('#btn-export').addEventListener('click', shopsExportCSV);
+$('#btn-log').addEventListener('click', showLog);
+$('#thead').addEventListener('click', e => {
+  const th = e.target.closest('th.sortable');
+  if (!th) return;
+  const k = th.dataset.k;
+  if (SORT.key === k) SORT.dir *= -1; else { SORT.key = k; SORT.dir = 1; }
+  renderTable();
+});
 
 /* تعبئة أيقونات SVG في الأزرار الثابتة */
 (function fillIcons() {
@@ -1027,6 +1181,7 @@ $('#btn-export').addEventListener('click', shopsExportCSV);
   put('btn-manual-dl', IC.download, ' تنزيل shops.json يدويًا');
   put('btn-manual-up', IC.upload, ' رفع ملف يدويًا');
   put('btn-export', IC.file, ' تصدير Excel');
+  put('btn-log', IC.clock, ' سجل العمليات');
 })();
 $('#btn-gh-test').addEventListener('click', ghTest);
 $('#btn-gh-push').addEventListener('click', ghPush);

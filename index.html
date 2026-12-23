@@ -519,6 +519,34 @@ th.sortable:hover{color:var(--primary)}
   .notif-item{flex-wrap:wrap}
   .notif-item .nbtn{margin-right:auto}
 }
+
+/* ==================== Pro additions (v5) — شاشة دخول فخمة + تلميع شامل ==================== */
+::selection{background:rgba(16,185,129,.25);color:inherit}
+:where(button,input,select,textarea,a):focus-visible{outline:2.5px solid var(--primary);outline-offset:2px;border-radius:8px}
+#login-screen::before,#login-screen::after{content:'';position:absolute;border-radius:50%;filter:blur(75px);pointer-events:none;animation:orbFloat 15s ease-in-out infinite alternate;z-index:0}
+#login-screen::before{width:430px;height:430px;background:rgba(16,185,129,.30);top:-150px;left:-120px}
+#login-screen::after{width:380px;height:380px;background:rgba(37,99,235,.24);bottom:-140px;right:-110px;animation-delay:-7.5s}
+@keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(34px,24px) scale(1.13)}}
+.login-card{position:relative;z-index:1;overflow:hidden}
+.login-card::before{content:'';position:absolute;top:0;right:0;left:0;height:4px;background:linear-gradient(90deg,#059669,#34d399,#2563eb,#7c3aed);background-size:200% 100%;animation:gradShift 7s linear infinite}
+@keyframes gradShift{from{background-position:0% 0}to{background-position:200% 0}}
+.login-logo{position:relative}
+.login-logo::after{content:'';position:absolute;inset:0;border-radius:24px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%);transform:translateX(-130%);animation:logoShine 4.5s ease-in-out infinite}
+@keyframes logoShine{0%,55%{transform:translateX(-130%)}75%,100%{transform:translateX(130%)}}
+.ico-wrap{position:relative}
+.ico-wrap .ico{position:absolute;top:50%;right:13px;transform:translateY(-50%);width:18px;height:18px;color:var(--text-3);display:flex;pointer-events:none}
+.ico-wrap .ico svg{width:18px;height:18px}
+.ico-wrap .input{padding-right:41px}
+.sec-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:14px}
+.sec-chip{display:flex;align-items:center;gap:8px;background:var(--card-2);border:1px solid var(--border);border-radius:10px;padding:8px 11px;font-size:.72rem;font-weight:800;color:var(--text-2);text-align:right}
+.sec-chip svg{width:15px;height:15px;color:var(--primary);flex-shrink:0}
+.login-err.shake{animation:shakeX .45s}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+#login-btn:disabled{position:relative;overflow:hidden}
+#login-btn:disabled::after{content:'';position:absolute;bottom:0;right:0;height:3px;width:42%;background:rgba(255,255,255,.9);border-radius:99px;animation:loadBar 1.1s ease-in-out infinite}
+@keyframes loadBar{from{transform:translateX(230%)}to{transform:translateX(-330%)}}
+@media (max-width:520px){.sec-chip{font-size:.66rem;padding:7px 9px}.sec-chips{gap:6px}}
+@media (prefers-reduced-motion:reduce){#login-screen::before,#login-screen::after,.login-card::before,.login-logo::after,#login-btn:disabled::after{animation:none}}
 </style>
 </head>
 <body>
@@ -536,15 +564,16 @@ th.sortable:hover{color:var(--primary)}
     <form id="login-form">
       <div class="field" style="margin-bottom:12px;text-align:right">
         <label>اسم المحل <span class="req">*</span></label>
-        <input class="input" id="login-name" placeholder="اكتب اسم المحل كما سجله المالك" autocomplete="off">
+        <div class="ico-wrap"><span class="ico" id="li-ico-name"></span><input class="input" id="login-name" placeholder="اكتب اسم المحل كما سجله المالك" autocomplete="off"></div>
       </div>
       <div class="field" style="margin-bottom:6px;text-align:right">
         <label>كود التفعيل <span class="req">*</span></label>
-        <input class="input code-input" id="login-code" placeholder="SMP-XXXX-XXXX" autocomplete="off" spellcheck="false">
+        <div class="ico-wrap"><span class="ico" id="li-ico-code"></span><input class="input code-input" id="login-code" placeholder="SMP-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>
       </div>
       <label class="remember-me"><input type="checkbox" id="login-remember" checked><span>تذكرني — دخول تلقائي من غير كتابة الاسم والكود كل مرة</span></label>
       <div class="login-err" id="login-err"></div>
       <button class="btn btn-primary btn-block" type="submit" id="login-btn">دخول النظام</button>
+      <div class="sec-chips" id="sec-chips"></div>
     </form>
     <div class="login-status" id="login-status"></div>
     <div id="bind-box" class="hidden">
@@ -557,7 +586,7 @@ th.sortable:hover{color:var(--primary)}
           <div class="bs"><span class="n">3</span><span>بعد ما الدعم يربط من لوحته اضغط <b>«تحقق من الربط»</b> وهتدخل على طول</span></div>
         </div>
         <div class="bind-code" id="bind-code">DEV-XXXX-XXXX-XXXX-XXXX</div>
-        <button class="btn btn-ghost" id="bind-copy">نسخ كود الجهاز</button>
+        <button class="btn btn-ghost" id="bind-copy"></button>
         <a class="btn-wa" id="bind-wa" href="#" target="_blank" rel="noopener"></a>
         <button class="btn btn-primary" id="bind-check">تحقق من الربط</button>
         <div class="login-err" id="bind-msg"></div>
@@ -2642,7 +2671,7 @@ PAGES.settings.render = function () {
       <div class="card" style="margin-top:16px">
         <div class="sec-head"><h3>${I.info} حول النظام</h3></div>
         <div class="about-grid">
-          <div class="about-cell"><span>الإصدار</span><b>4.0 Pro</b></div>
+          <div class="about-cell"><span>الإصدار</span><b>5.0 Pro</b></div>
           <div class="about-cell"><span>الجهاز</span><b style="direction:ltr;font-size:.72rem">${esc(DEV.code())}</b></div>
           <div class="about-cell"><span>حالة الاتصال</span><b>${navigator.onLine ? 'متصل' : 'أوف لاين'}</b></div>
           <div class="about-cell"><span>عدد الأصناف</span><b>${DB.d.products.length}</b></div>
@@ -2717,11 +2746,22 @@ function buildAppShell() {
   $('#btn-bell').innerHTML = I.alert;
   $('#btn-bell').addEventListener('click', showNotifs);
   const vc = $('#ver-chip');
-  if (vc) vc.innerHTML = I.shield + ' بوتيك برو • الإصدار 4 Pro';
+  if (vc) vc.innerHTML = I.shield + ' بوتيك برو • الإصدار 5 Pro';
   const lf1 = $('#lf-1'), lf2 = $('#lf-2'), lf3 = $('#lf-3');
   if (lf1) lf1.innerHTML = I.pos;
   if (lf2) lf2.innerHTML = I.products;
   if (lf3) lf3.innerHTML = I.reports;
+  const sc = $('#sec-chips');
+  if (sc) sc.innerHTML = [
+    '<div class="sec-chip">' + I.shield + ' أكواد مشفرة SHA-256</div>',
+    '<div class="sec-chip">' + I.key + ' قفل على جهاز واحد</div>',
+    '<div class="sec-chip">' + I.wifi + ' يشتغل أوف لاين</div>',
+    '<div class="sec-chip">' + I.refresh + ' مزامنة فورية مع السحابة</div>'
+  ].join('');
+  const lin = $('#li-ico-name'), lic = $('#li-ico-code'), bcp = $('#bind-copy');
+  if (lin) lin.innerHTML = I.store;
+  if (lic) lic.innerHTML = I.key;
+  if (bcp) bcp.innerHTML = I.copy + ' نسخ كود الجهاز';
   $('#btn-logout').innerHTML = I.logout + ' تغيير المحل';
   const lw = $('#login-wa');
   if (lw) { lw.innerHTML = I.wa + ' الدعم الفني على واتساب — م. أحمد عمار'; lw.href = waHref('أهلاً م. أحمد عمار — محتاج مساعدة في نظام المحلات'); }
@@ -2785,6 +2825,13 @@ function enterApp() {
   window.addEventListener('online', () => LIC.recheck(true));
 }
 
+function setLoginErr(m) {
+  const el = $('#login-err');
+  el.textContent = m;
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+}
 function showLogin(err) {
   $('#app').classList.remove('ready');
   $('#login-screen').classList.remove('hidden');
@@ -2796,13 +2843,13 @@ function showLogin(err) {
     $('#login-code').value = rem.code;
     $('#login-remember').checked = true;
   }
-  if (err) $('#login-err').textContent = err;
+  if (err) setLoginErr(err);
   $('#login-form').onsubmit = async e => {
     e.preventDefault();
     const name = $('#login-name').value.trim();
     const code = $('#login-code').value.trim();
     const btn = $('#login-btn');
-    if (!name || !code) { $('#login-err').textContent = 'اكتب اسم المحل والكود — الاتنين مطلوبين'; return; }
+    if (!name || !code) { setLoginErr('اكتب اسم المحل والكود — الاتنين مطلوبين'); return; }
     $('#login-err').textContent = '';
     btn.disabled = true; btn.textContent = 'جاري التحقق من الترخيص…';
     $('#login-status').textContent = 'بنتصل بملف التراخيص…';
@@ -2814,7 +2861,7 @@ function showLogin(err) {
       toast('أهلاً بمحل ' + LIC.state.name); enterApp();
     }
     else if (r.needBind) showBindPanel(r.shop, r.deviceCode);
-    else $('#login-err').textContent = r.msg || 'تعذر الدخول';
+    else setLoginErr(r.msg || 'تعذر الدخول');
   };
 }
 function backToLogin() {
@@ -2905,8 +2952,8 @@ async function init() {
       btn.disabled = false; btn.textContent = 'دخول النظام';
       $('#login-status').textContent = '';
       if (r.ok) { toast('دخول تلقائي — أهلاً بمحل ' + LIC.state.name); enterApp(); }
-      else if (r.offline) $('#login-err').textContent = 'الجهاز أوف لاين دلوقتي — اتصل بالنت مرة واحدة واضغط «دخول النظام»';
-      else $('#login-err').textContent = r.msg || 'تعذر الدخول التلقائي';
+      else if (r.offline) setLoginErr('الجهاز أوف لاين دلوقتي — اتصل بالنت مرة واحدة واضغط «دخول النظام»');
+      else setLoginErr(r.msg || 'تعذر الدخول التلقائي');
       return;
     }
     showLogin();
