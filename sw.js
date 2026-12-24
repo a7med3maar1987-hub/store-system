@@ -1,8 +1,8 @@
-/* سوبر ماركت برو — Service Worker
+/* بوتيك برو — Service Worker
    بيخلي البرنامج يفتح ويعمل أوف لاين بعد أول زيارة،
    وملف الترخيص shops.json بيتجلب من النت الأول، ولو النت واطي بيتقرأ من آخر نسخة متخزنة. */
-const CACHE = 'sm-pro-v6';
-const PRECACHE = ['./', './index.html'];
+const CACHE = 'sm-pro-v7';
+const PRECACHE = ['./', './index.html', './owner-console.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

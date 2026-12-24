@@ -148,6 +148,26 @@ details.help .inner{margin-top:10px}
 .stat .si.blue{background:var(--info-soft);color:var(--info)}
 .last-push{display:inline-flex;align-items:center;gap:7px;background:var(--card-2);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-size:.76rem;font-weight:700;color:var(--text-2)}
 .last-push svg{width:14px;height:14px;color:var(--primary)}
+/* ==================== Pro additions (v6) — لوجو لكل محل + حفظ تلقائي أول بأول ==================== */
+.sync-chip{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:800;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card-2);color:var(--text-2);white-space:nowrap}
+.sync-chip svg{width:14px;height:14px;flex-shrink:0}
+.sync-chip.ok{color:var(--primary);border-color:rgba(16,185,129,.35);background:var(--primary-soft)}
+.sync-chip.dirty{color:#b45309;border-color:rgba(245,158,11,.45);background:var(--accent-soft);animation:softPulse 2.2s ease-in-out infinite}
+.sync-chip.off{color:var(--danger);border-color:rgba(220,38,38,.35);background:var(--danger-soft)}
+.sync-chip.busy{color:var(--info);border-color:rgba(37,99,235,.35);background:var(--info-soft)}
+@keyframes softPulse{50%{opacity:.7}}
+.shop-logo{width:34px;height:34px;border-radius:9px;object-fit:contain;background:#fff;border:1px solid var(--border);padding:2px;flex-shrink:0}
+.logo-cell{display:flex;align-items:center;gap:9px}
+.logo-picker{display:flex;gap:12px;align-items:center;background:var(--card-2);border:1.5px dashed var(--border-2);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+.lp-prev{width:64px;height:64px;border-radius:12px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.lp-prev img{width:100%;height:100%;object-fit:contain}
+.lp-prev svg{width:26px;height:26px;color:var(--text-3)}
+.auto-save-row{display:flex;align-items:center;gap:9px;background:var(--primary-soft);border:1px solid rgba(16,185,129,.3);border-radius:12px;padding:10px 14px;margin-bottom:14px;flex-wrap:wrap}
+.auto-save-row>svg{width:19px;height:19px;color:var(--primary);flex-shrink:0}
+.auto-save-row b{font-size:.86rem}
+.auto-save-row .hint{flex-basis:100%;margin:0}
+@media (max-width:560px){.sync-chip{font-size:.68rem;padding:5px 9px}}
+@media (prefers-reduced-motion:reduce){.sync-chip.dirty{animation:none}}
 /* ==================== Pro additions (v5) ==================== */
 ::selection{background:rgba(16,185,129,.25);color:inherit}
 :where(button,input,select,textarea):focus-visible{outline:2.5px solid var(--primary);outline-offset:2px;border-radius:8px}
@@ -223,6 +243,7 @@ tbody tr:nth-child(even){background:rgba(148,163,184,.045)}
       <p class="hint">إدارة اشتراكات المحلات وملف الترخيص shops.json — مع رفع مباشر على GitHub</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="sync-chip" id="sync-chip"></span>
       <button class="theme-toggle" id="btn-theme" title="تبديل المظهر">🌓</button>
       <button class="btn btn-ghost btn-sm" id="btn-backup">💾 نسخة احتياطية</button>
       <button class="btn btn-ghost btn-sm" id="btn-restore">📥 استعادة</button>
@@ -266,6 +287,12 @@ tbody tr:nth-child(even){background:rgba(148,163,184,.045)}
   <div class="card" id="gh-card">
     <h2>📡 النشر على GitHub (ملف الترخيص shops.json)</h2>
     <p class="hint" style="margin-bottom:14px">ده الملف اللي البرنامج عند العميل بيقرأه للتحقق: الاسم + الكود + حالة الاشتراك. اضغط «حفظ على GitHub» بعد أي تعديل عشان المحلات تشوف التغيير فورًا (خلال دقيقة تقريبًا).</p>
+    <div class="auto-save-row" id="auto-save-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+      <b>⚡ الحفظ التلقائي أول بأول</b>
+      <label style="font-size:.78rem;font-weight:800;display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="gh-auto" checked> شغّال</label>
+      <span class="hint">أي إضافة أو تعديل أو حذف بيتسجل على جهازك في نفس اللحظة، وبينشر على GitHub لوحده بعد ثوانٍ — ولو النت مقطوع بيستنى وينشر أول ما يرجع. المؤشر الأخضر فوق بيقولك الحالة.</span>
+    </div>
     <div class="form-grid">
       <div class="field"><label>اسم مستخدم GitHub</label><input class="input" id="gh-owner" style="direction:ltr"></div>
       <div class="field"><label>اسم المستودع</label><input class="input" id="gh-repo" style="direction:ltr" placeholder="Store-System"></div>
@@ -313,7 +340,7 @@ tbody tr:nth-child(even){background:rgba(148,163,184,.045)}
         </ol>
       </div>
     </details>
-    <div class="ver-c">بوتيك برو — لوحة المالك • الإصدار 5 Pro • أداة سرية لا تُشارك مع أي عميل</div>
+    <div class="ver-c">بوتيك برو — لوحة المالك • الإصدار 6 Pro • أداة سرية لا تُشارك مع أي عميل</div>
   </div>
 </div>
 
@@ -470,6 +497,8 @@ function genCode() {
 
 /* ---------------- icons (SVG) ---------------- */
 const IC = {
+  cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>',
+  cloudOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.13 5.24A8 8 0 0 1 16.74 9h-1.26"/><path d="M3 16.29A5 5 0 0 1 6.5 9.5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
   alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
   crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
@@ -544,7 +573,7 @@ function renderTable() {
     const st = shopState(s);
     const dl = daysLeft(s.expiresAt);
     return `<tr>
-      <td><b>${esc(s.name)}</b><br><small class="hint">${esc(s.notes || '')}</small></td>
+      <td><div class="logo-cell">${s.logo ? `<img class="shop-logo" src="${s.logo}" alt="">` : ''}<div><b>${esc(s.name)}</b><br><small class="hint">${esc(s.notes || '')}</small></div></div></td>
       <td style="direction:ltr">${esc(s.phone || '—')}</td>
       <td><span class="code-chip">${esc(s.code || '')}<button class="copy-btn" onclick="copyCode('${esc(s.code || '')}')">نسخ</button></span><br><small class="hint">🔒 مشفر على GitHub ${s.deviceHash ? '<br>📱 مربوط بجهاز' : '<br>📱 لسه مش مربوط'}</small></td>
       <td>${s.expiresAt ? esc(String(s.expiresAt).slice(0, 10)) + (dl !== null ? '<br><small class="hint">متبقي ' + dl + ' يوم</small>' : '') : '<span class="badge b-green">دائم</span>'}</td>
@@ -647,7 +676,7 @@ function printShop(id) {
   document.getElementById('print-area').innerHTML =
     '<div style="width:180mm;margin:0 auto;font-family:Cairo,Tahoma,sans-serif;color:#000;direction:rtl;padding:18px 0">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:10px">' +
-    '<div style="font-size:24px;font-weight:800">بوتيك برو</div><div style="font-size:12px">نظام إدارة محلات الملابس</div></div>' +
+    '<div style="font-size:24px;font-weight:800;display:flex;align-items:center;gap:10px">' + (s.logo ? '<img src="' + s.logo + '" style="height:44px;width:44px;object-fit:contain;border:1px solid #000;border-radius:8px;padding:2px;background:#fff">' : '') + 'بوتيك برو</div><div style="font-size:12px">نظام إدارة محلات الملابس</div></div>' +
     '<h2 style="text-align:center;font-size:20px;margin:14px 0 4px">كرت بيانات المحل</h2>' +
     '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:10px">' +
     '<tr><td style="' + stCell + '">اسم المحل</td><td style="' + valCell + ';font-size:16px;font-weight:800">' + esc(s.name) + '</td></tr>' +
@@ -688,6 +717,48 @@ function renderLastPush() {
   el.innerHTML = IC.check + ' آخر نشر على GitHub: ' + new Date(t).toLocaleString('ar-EG');
 }
 
+/* ---------------- logo picker (لوجو لكل محل) ---------------- */
+let PENDING_LOGO = null;
+const LOGO_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
+function setLogoPreview(logo) {
+  const p = document.getElementById('m-logo-prev');
+  if (p) p.innerHTML = logo ? '<img src="' + logo + '" alt="لوجو المحل">' : LOGO_ICON_SVG;
+  const d = document.getElementById('m-logo-del');
+  if (d) d.classList.toggle('hidden', !logo);
+}
+function shrinkLogoImage(dataUrl, cb) {
+  const img = new Image();
+  img.onload = () => {
+    const M = 320;
+    let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if (!w || !h) { cb(dataUrl); return; }
+    if (w > M || h > M) { const r = Math.min(M / w, M / h); w = Math.max(1, Math.round(w * r)); h = Math.max(1, Math.round(h * r)); }
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const cx = c.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+    let alpha = false;
+    try { const dd = cx.getImageData(0, 0, w, h).data; for (let i = 3; i < dd.length; i += 4) { if (dd[i] < 250) { alpha = true; break; } } } catch (e) { alpha = false; }
+    cb(alpha ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.87));
+  };
+  img.onerror = () => cb(dataUrl);
+  img.src = dataUrl;
+}
+function pickLogo() {
+  const f = document.getElementById('m-logo-file');
+  if (!f) return;
+  f.onchange = () => {
+    const file = f.files && f.files[0];
+    f.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) { toast('اختار ملف صورة (PNG أو JPG)', 'error'); return; }
+    if (file.size > 8 * 1024 * 1024) { toast('الصورة كبيرة أوي — اختار صورة أصغر من 8 ميجا', 'error'); return; }
+    const r = new FileReader();
+    r.onload = () => shrinkLogoImage(String(r.result), du => { PENDING_LOGO = du; setLogoPreview(du); toast('اللوجو جاهز — اضغط حفظ عشان يتنشر مع بيانات المحل'); });
+    r.readAsDataURL(file);
+  };
+  f.click();
+}
+function removeLogoPick() { PENDING_LOGO = 'REMOVE'; setLogoPreview(null); toast('هيتشال اللوجو بعد الحفظ', 'info'); }
+
 /* ---------------- shop CRUD ---------------- */
 function addShop() {
   Modal.open('إضافة محل جديد', `
@@ -698,8 +769,22 @@ function addShop() {
       <option value="1">شهر</option><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="12" selected>سنة</option><option value="0">بدون انتهاء (دائم)</option>
     </select></div>
     <div class="field full"><label>ملاحظات</label><input class="input" id="m-notes" placeholder="اختياري"></div>
+    <div class="field full"><label>لوجو المحل (اختياري) — بيظهر عند العميل في البرنامج وفي الفواتير</label>
+      <div class="logo-picker">
+        <div class="lp-prev" id="m-logo-prev"></div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="pickLogo()">اختيار صورة</button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="m-logo-del" onclick="removeLogoPick()">إزالة</button>
+          </div>
+          <small class="hint">PNG أو JPG — بيتصغّر تلقائيًا لمقاس مناسب عشان يفضل الملف خفيف وسريع</small>
+        </div>
+      </div>
+      <input type="file" id="m-logo-file" accept="image/*" style="display:none">
+    </div>
   </div>`,
     '<button class="btn btn-primary" onclick="saveNewShop()">➕ إضافة وكود جديد</button><button class="btn btn-ghost" onclick="Modal.close()">إلغاء</button>');
+  PENDING_LOGO = null; setLogoPreview(null);
   setTimeout(() => { const x = $('#m-name'); if (x) x.focus(); }, 60);
 }
 function saveNewShop() {
@@ -715,6 +800,7 @@ function saveNewShop() {
     expiresAt: months > 0 ? new Date(Date.now() + months * 30 * 86400000).toISOString() : null,
     createdAt: new Date().toISOString()
   };
+  if (PENDING_LOGO && PENDING_LOGO !== 'REMOVE') shop.logo = PENDING_LOGO;
   SHOPS.shops.push(shop);
   logAct('plus', 'إضافة محل جديد: ' + name + ' — كود: ' + code);
   Modal.close();
@@ -726,7 +812,7 @@ function showCodeBox(shop) {
   Modal.open('كود التفعيل: ' + shop.name, `
   <p class="hint" style="margin-bottom:10px">ابعت البيانات دي لصاحب المحل — يدخلها في شاشة الدخول بالظبط:</p>
   <div class="lic-box" style="border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--card-2)">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span style="color:var(--text-2);font-weight:700">اسم المحل</span><b style="font-size:1.05rem">${esc(shop.name)}</b></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span style="color:var(--text-2);font-weight:700">اسم المحل</span><b style="font-size:1.05rem;display:flex;align-items:center;gap:8px">${shop.logo ? `<img class="shop-logo" style="width:30px;height:30px" src="${shop.logo}" alt="">` : ''}${esc(shop.name)}</b></div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span style="color:var(--text-2);font-weight:700">كود التفعيل</span><span class="code-chip" style="font-size:1.1rem">${esc(shop.code)}<button class="copy-btn" onclick="copyCode('${esc(shop.code)}')">نسخ</button></span></div>
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><span style="color:var(--text-2);font-weight:700">لينك البرنامج</span><b style="direction:ltr;font-size:.8rem">${esc(siteBase())}</b></div>
   </div>
@@ -746,8 +832,22 @@ function editShop(id) {
     <div class="field"><label>الهاتف</label><input class="input" id="m-phone" style="direction:ltr" value="${esc(s.phone || '')}"></div>
     <div class="field"><label>تاريخ الانتهاء (فاضي = دائم)</label><input class="input" id="m-exp" type="date" value="${s.expiresAt ? String(s.expiresAt).slice(0, 10) : ''}"></div>
     <div class="field full"><label>ملاحظات</label><input class="input" id="m-notes" value="${esc(s.notes || '')}"></div>
+    <div class="field full"><label>لوجو المحل — بيظهر عند العميل في البرنامج وفي الفواتير</label>
+      <div class="logo-picker">
+        <div class="lp-prev" id="m-logo-prev"></div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="pickLogo()">تغيير الصورة</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="m-logo-del" onclick="removeLogoPick()">إزالة</button>
+          </div>
+          <small class="hint">PNG أو JPG — بيتصغّر تلقائيًا عشان يفضل الملف خفيف وسريع</small>
+        </div>
+      </div>
+      <input type="file" id="m-logo-file" accept="image/*" style="display:none">
+    </div>
   </div>`,
     '<button class="btn btn-primary" onclick="saveEditShop(\'' + id + '\')">💾 حفظ</button><button class="btn btn-ghost" onclick="Modal.close()">إلغاء</button>');
+  PENDING_LOGO = null; setLogoPreview(s.logo || null);
 }
 function saveEditShop(id) {
   const s = SHOPS.shops.find(x => x.id === id);
@@ -759,7 +859,8 @@ function saveEditShop(id) {
   s.notes = $('#m-notes').value.trim();
   const exp = $('#m-exp').value;
   s.expiresAt = exp ? new Date(exp + 'T23:59:59').toISOString() : null;
-  logAct('edit', 'تعديل بيانات محل: ' + name);
+  if (PENDING_LOGO === 'REMOVE') delete s.logo; else if (PENDING_LOGO) s.logo = PENDING_LOGO;
+  logAct('edit', 'تعديل بيانات محل: ' + name + (PENDING_LOGO ? ' + تحديث اللوجو' : ''));
   Modal.close();
   saveShops('تم حفظ التعديلات');
   markDirty();
@@ -894,7 +995,7 @@ function ghCfg() {
 }
 function saveGhCfg() {
   const c = ghCfg();
-  localStorage.setItem(LS_GH, JSON.stringify({ owner: c.owner, repo: c.repo, branch: c.branch }));
+  localStorage.setItem(LS_GH, JSON.stringify({ owner: c.owner, repo: c.repo, branch: c.branch, autoSave: autoSaveOn() }));
   if ($('#gh-remember').checked) localStorage.setItem(LS_TOKEN, c.token);
   else localStorage.removeItem(LS_TOKEN);
 }
@@ -967,11 +1068,12 @@ async function ghGetSha() {
   if (res.status === 404) return null;
   throw new Error('HTTP ' + res.status);
 }
-async function ghPush() {
+async function ghPush(opts = {}) {
+  const auto = !!opts.auto;
   const c = ghCfg();
-  if (!c.owner || !c.repo || !c.token) { ghStatus('⛔ اكتب اسم المستخدم والمستودع والتوكن الأول', 'err-msg'); return; }
+  if (!c.owner || !c.repo || !c.token) { ghStatus('⛔ اكتب اسم المستخدم والمستودع والتوكن الأول', 'err-msg'); if (auto) renderSyncChip('needcfg'); return; }
   const btn = $('#btn-gh-push');
-  ghBusy(btn, true, 'بيرفع…');
+  if (auto) { GH_AUTO_BUSY = true; renderSyncChip('busy'); } else { GH_AUTO_BUSY = true; ghBusy(btn, true, 'بيرفع…'); }
   ghStatus('🚀 بيرفع الملف على GitHub…');
   saveGhCfg();
   try {
@@ -984,7 +1086,7 @@ async function ghPush() {
           const j0 = await res0.json();
           const remote = JSON.parse(b64ToUtf8(j0.content));
           if (Array.isArray(remote.shops) && remote.shops.length > 0) {
-            ghBusy(btn, false);
+            ghPushDone(auto);
             ghStatus('⛔ وقفت الحفظ لحمايتك: ملف GitHub فيه <b>' + remote.shops.length + '</b> محل والمحتوى المحلي فاضي — الحفظ كان هيمسح كل التراخيص. اضغط «⬇️ جلب آخر نسخة من GitHub» الأول', 'err-msg');
             return;
           }
@@ -1000,22 +1102,30 @@ async function ghPush() {
     const res = await fetch('https://api.github.com/repos/' + c.owner + '/' + c.repo + '/contents/shops.json', {
       method: 'PUT', headers: ghHeaders(), body: JSON.stringify(body)
     });
-    if (res.status === 401 || res.status === 403) { ghBusy(btn, false); ghStatus('⛔ مرفوض (401/403) — التوكن مش واخد صلاحية Contents: Read and write أو انتهى', 'err-msg'); return; }
-    if (res.status === 409) { ghBusy(btn, false); ghStatus('⛔ تعارض (409) — حد عدّل الملف من بره. اضغط «جلب آخر نسخة» وجرب تاني', 'err-msg'); return; }
-    if (!res.ok) { const t = await res.text(); ghBusy(btn, false); ghStatus('⛔ فشل الرفع: ' + res.status + ' ' + esc(t.slice(0, 160)), 'err-msg'); return; }
+    if (res.status === 401 || res.status === 403) { ghPushDone(auto); ghStatus('⛔ مرفوض (401/403) — التوكن مش واخد صلاحية Contents: Read and write أو انتهى', 'err-msg'); return; }
+    if (res.status === 409) { ghPushDone(auto); ghStatus('⛔ تعارض (409) — حد عدّل الملف من بره. اضغط «جلب آخر نسخة» وجرب تاني', 'err-msg'); return; }
+    if (!res.ok) { const t = await res.text(); ghPushDone(auto); ghStatus('⛔ فشل الرفع: ' + res.status + ' ' + esc(t.slice(0, 160)), 'err-msg'); if (auto) scheduleAutoPush(20000); return; }
     const j = await res.json();
     GITHUB_SHA = j.content && j.content.sha;
     try { localStorage.setItem('oc_lastpush_v2', String(Date.now())); } catch (e) {}
     logAct('rocket', 'نشر على GitHub — ' + SHOPS.shops.length + ' محل');
     saveShops();
-    ghBusy(btn, false);
+    ghPushDone(auto);
+    dirtySincePublish = false;
+    renderSyncChip();
     renderLastPush();
     ghStatus('✅ اترفع بنجاح — Commit: <code class="k">' + esc((j.commit && j.commit.sha || '').slice(0, 8)) + '</code> — المحلات هتشوف التحديث خلال دقيقة تقريبًا', 'ok-msg');
-    toast('تم النشر على GitHub');
+    if (!auto) toast('تم النشر على GitHub');
+    else logAct('rocket', 'نشر تلقائي أول بأول — ' + SHOPS.shops.length + ' محل');
   } catch (e) {
-    ghBusy(btn, false);
+    ghPushDone(auto);
     ghStatus('⛔ فشل الرفع: ' + esc(e.message), 'err-msg');
+    if (auto) { renderSyncChip('dirty'); scheduleAutoPush(20000); }
   }
+}
+function ghPushDone(auto) {
+  GH_AUTO_BUSY = false;
+  if (!auto) { const b = $('#btn-gh-push'); if (b && b.disabled) ghBusy(b, false); }
 }
 async function ghPull() {
   const c = ghCfg();
@@ -1045,6 +1155,8 @@ async function ghPull() {
     logAct('pull', 'جلب آخر نسخة من GitHub — ' + (merged.length + localOnly.length) + ' محل');
     saveShops('تم الجلب من GitHub');
     GITHUB_SHA = j.sha;
+    dirtySincePublish = false;
+    if (localOnly.length) markDirty(); else renderSyncChip();
     ghStatus('✅ اتجاب آخر نسخة — عدد المحلات: <b>' + (merged.length + localOnly.length) + '</b>' + (localOnly.length ? ' (منهم ' + localOnly.length + ' محلي جديد)' : ''), 'ok-msg');
   } catch (e) {
     ghBusy(btn, false);
@@ -1061,7 +1173,38 @@ async function manualDownload() {
   toast('تم تنزيل shops.json — ارفعه على المستودع من موقع GitHub');
 }
 let dirtySincePublish = false;
-function markDirty() { dirtySincePublish = true; }
+let AUTO_TIMER = null, GH_AUTO_BUSY = false;
+function markDirty() { dirtySincePublish = true; scheduleAutoPush(); }
+function autoSaveOn() { const cb = $('#gh-auto'); return cb ? cb.checked : true; }
+function scheduleAutoPush(delay) {
+  renderSyncChip('dirty');
+  if (!autoSaveOn()) return;
+  clearTimeout(AUTO_TIMER);
+  AUTO_TIMER = setTimeout(autoPushNow, delay || 4000);
+}
+function autoPushNow() {
+  if (!dirtySincePublish) { renderSyncChip(); return; }
+  if (!navigator.onLine) { renderSyncChip('offline'); return; }
+  const c = ghCfg();
+  if (!c.owner || !c.repo || !c.token) { renderSyncChip('needcfg'); return; }
+  const b = $('#btn-gh-push');
+  if (GH_AUTO_BUSY || (b && b.disabled)) { scheduleAutoPush(5000); return; }
+  ghPush({ auto: true });
+}
+function renderSyncChip(state) {
+  const el = document.getElementById('sync-chip');
+  if (!el) return;
+  const t = parseInt(localStorage.getItem('oc_lastpush_v2') || '0', 10);
+  const tm = t ? new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '';
+  const bb = document.getElementById('btn-gh-push');
+  const busy = GH_AUTO_BUSY || !!(bb && bb.disabled);
+  if (state === 'offline' || (!state && !navigator.onLine && dirtySincePublish)) { el.className = 'sync-chip off'; el.innerHTML = IC.cloudOff + ' أوف لاين — هيتنشر أول ما النت يرجع'; return; }
+  if (state === 'needcfg') { el.className = 'sync-chip off'; el.innerHTML = IC.cloud + ' الحفظ التلقائي محتاج توكن GitHub'; return; }
+  if (state === 'busy' || busy) { el.className = 'sync-chip busy'; el.innerHTML = '<span class="spin"></span> بينشر على GitHub…'; return; }
+  if (state === 'dirty' || dirtySincePublish) { el.className = 'sync-chip dirty'; el.innerHTML = IC.cloud + ' فيه تغييرات — حفظ تلقائي قريب'; return; }
+  el.className = 'sync-chip ok';
+  el.innerHTML = IC.cloud + ' متزامن' + (tm ? ' — آخر نشر ' + tm : ' ✓');
+}
 
 function manualImport() {
   $('#restore-file').click();
@@ -1123,6 +1266,7 @@ function autoDetectRepo() {
   }
   const saved = JSON.parse(localStorage.getItem(LS_GH) || 'null');
   if (saved) {
+    if ($('#gh-auto')) $('#gh-auto').checked = saved.autoSave === undefined ? true : !!saved.autoSave;
     if (saved.owner) $('#gh-owner').value = saved.owner;
     if (saved.repo) $('#gh-repo').value = saved.repo;
     if (saved.branch) $('#gh-branch').value = saved.branch;
@@ -1135,6 +1279,7 @@ function enterApp() {
   const tok = localStorage.getItem(LS_TOKEN);
   if (tok) $('#gh-token').value = tok;
   renderAll();
+  renderSyncChip();
   renderLastPush();
   if (SHOPS.shops.length === 0) setTimeout(() => toast('ابدأ بإضافة أول محل — الكود بيتولد لوحده', 'info'), 500);
 }
@@ -1183,6 +1328,9 @@ $('#thead').addEventListener('click', e => {
   put('btn-export', IC.file, ' تصدير Excel');
   put('btn-log', IC.clock, ' سجل العمليات');
 })();
+$('#gh-auto').addEventListener('change', () => { saveGhCfg(); if (dirtySincePublish && autoSaveOn()) scheduleAutoPush(800); else renderSyncChip(); });
+window.addEventListener('online', () => { renderSyncChip(); if (dirtySincePublish && autoSaveOn()) scheduleAutoPush(1200); });
+window.addEventListener('offline', () => renderSyncChip('offline'));
 $('#btn-gh-test').addEventListener('click', ghTest);
 $('#btn-gh-push').addEventListener('click', ghPush);
 $('#btn-gh-pull').addEventListener('click', ghPull);
